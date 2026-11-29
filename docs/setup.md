@@ -348,8 +348,7 @@ repository as the target.
 Both initiating and triggering actors must be allowlisted in the latest reviewed
 `.remote-dev.yml` on the default branch and have repository write/maintain/admin
 access. Authorization is checked again after acquiring the session lock. Automatic
-children recheck their initiating operator's current access. This policy is
-independent of the repository's AI-review trust policy.
+children recheck their initiating operator's current access.
 
 Optional YAML keys are `git-author: {name: ..., email: ...}` and
 `user-level-md-url: https://...`. Instruction downloads require public HTTPS,
@@ -499,8 +498,8 @@ Do not merge. Approved plan:
 Keep the approved plan verbatim below the delivery request. The user's request
 authorizes the milestone pushes. The agent creates the task branch after read-only
 preflight, pushes progress while implementing, and obtains an independent audit
-before running the required pre-PR tests. CI and automated review run on the PR
-head after the PR opens.
+before running the required pre-PR tests. CI and CodeQL run on the PR head after
+the PR opens.
 
 ## Diagnose runtime infrastructure
 

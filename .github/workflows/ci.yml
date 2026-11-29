@@ -45,8 +45,8 @@ jobs:
           printf '%s\n' "$task_tools" >> "$GITHUB_PATH"
       - name: Lint workflows
         run: actionlint
-      - name: Test review and validation policy
-        run: node --test tests/review-policy.test.mjs
+      - name: Test CodeQL validation policy
+        run: node --test tests/codeql-policy.test.mjs
       - name: Install locked runtime and build dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check runtime

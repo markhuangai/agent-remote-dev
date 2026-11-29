@@ -1,6 +1,37 @@
-import { logEvent, PolicyError, safeError } from "./review-policy.mjs";
-
 export const requiredLanguages = ["actions", "javascript-typescript"];
+
+class PolicyError extends Error {}
+
+function safeError(error) {
+  return {
+    reason: error instanceof PolicyError ? error.message : "github_api_failed",
+    http_status: Number.isInteger(error?.status) ? error.status : null,
+    request_id: /^[a-f0-9:]{1,80}$/i.test(error?.response?.headers?.["x-github-request-id"] ?? "")
+      ? error.response.headers["x-github-request-id"] : null,
+    cause_code: ["ETIMEDOUT", "ECONNRESET", "ENOTFOUND", "EAI_AGAIN", "ABORT_ERR"]
+      .includes(error?.cause?.code ?? error?.code) ? (error?.cause?.code ?? error.code) : null,
+  };
+}
+
+function logEvent(core, event, level, fields, env) {
+  let truncated = false;
+  const message = JSON.stringify({
+    schema_version: 1, event, level,
+    repository: env.GITHUB_REPOSITORY,
+    run_id: env.GITHUB_RUN_ID,
+    run_attempt: env.GITHUB_RUN_ATTEMPT,
+    workflow_sha: env.GITHUB_WORKFLOW_SHA,
+    retention_days: env.GITHUB_RETENTION_DAYS,
+    ...fields,
+  }, (_key, value) => {
+    if (typeof value !== "string" || value.length <= 512) return value;
+    truncated = true;
+    return value.slice(0, 512) + "...[truncated " + (value.length - 512) + " characters]";
+  });
+  const record = JSON.stringify({ ...JSON.parse(message), truncated });
+  const method = { INFO: "info", ERROR: "error" }[level];
+  core[method](record);
+}
 
 export function evaluateCodeQLJobs(jobs, runAttempt) {
   if (!Number.isSafeInteger(runAttempt) || runAttempt < 1) {
