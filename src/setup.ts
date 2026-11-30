@@ -53,6 +53,45 @@ export async function installUserInstructions(job: Job, value: UserInstructions,
   catch (error: any) { throw new RunnerError(error.reason ?? "invalid_user_instructions", "instructions", "Frozen user instructions were rejected.", error.details); }
   const attribution = "For every Git commit you create, include this trailer exactly once after a blank line:\n\n" +
     "Assisted-by: remote-agent-dev <https://github.com/markhuangai/agent-remote-dev>\n";
+  const unattended = `## Unattended run
+
+No person is watching this run. The user reads only your final message and
+replies by resuming this conversation. Nobody can confirm anything while the
+run is in progress.
+
+The task prompt and each resume message are the user's direct messages. When
+one of them asks for or authorizes an action, that is the permission and
+confirmation any other instruction asks for; carry the action out without
+stopping to confirm it again. This section grants no authority of its own.
+
+Ask early and in one batch. Before changing any file, check the task against
+the repository. Ask only when an answer would materially change scope, design
+or acceptance and the prompt, the repository and these instructions do not
+settle it. Ask before editing, in one final message: number each question, say
+why it matters and state the default you would choose. Decide smaller matters
+yourself and continue; record each decision and its reason in your final
+message, so that none is silent.
+
+A plan review starts when a message asks for a plan review only and lasts
+until a later message asks you to implement. During it, change nothing: no
+edits, commits, pushes, branches, issue or pull request changes, or memory
+writes. A message that only says to continue does not end it. Authorizations
+in the plan apply once the review has ended.
+
+End every final message with exactly one of these as its last line. Print it
+as plain text after your last tool call. Subagents do not print it.
+
+REMOTE-DEV-STATUS: READY
+REMOTE-DEV-STATUS: QUESTIONS
+REMOTE-DEV-STATUS: COMPLETE
+REMOTE-DEV-STATUS: BLOCKED
+
+READY is valid only during a plan review; it means you found nothing to ask
+and nothing missing. QUESTIONS means you need the numbered answers before
+continuing. COMPLETE means the task and its required checks are finished.
+BLOCKED means the task is unfinished for any other reason; say what is
+missing and what remains.
+`;
   const progress = `## Save progress on the task branch
 
 This section applies only to coding tasks where the user authorizes commits and pushes.
@@ -82,7 +121,7 @@ remote SHA, if available.
 For audited PR delivery, obtain a conformant plan audit before required pre-PR tests.
 Open the PR after the audit and those tests pass.
 `;
-  await writeFile(join(job.runnerHome, runnerAdapter(job.runner).instructionFile), `${attribution}\n${progress}${value ? "\n" + value.content : ""}`, { mode: 0o600, flag: "wx" });
+  await writeFile(join(job.runnerHome, runnerAdapter(job.runner).instructionFile), `${attribution}\n${unattended}\n${progress}${value ? "\n" + value.content : ""}`, { mode: 0o600, flag: "wx" });
   log.event("runtime.setup", "INFO", { stage: "user_instructions", configured: value !== null, source_url: value?.url ?? null,
     sha256: value?.sha256 ?? null, bytes: value ? Buffer.byteLength(value.content) : 0, outcome: "success" });
 }

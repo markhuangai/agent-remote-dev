@@ -28,6 +28,10 @@ Both runners execute noninteractively with full access. The agent can report an 
 clarification in its response; supply the answer when resuming the conversation.
 A successful workflow run means the agent returned normally. Read its result to
 determine whether the task is complete.
+Every final reply ends with a `REMOTE-DEV-STATUS:` line: `READY`, `QUESTIONS`,
+`COMPLETE` or `BLOCKED`. The `$remote-dev` skill can run a plan review first,
+answer or relay the agent's questions, and start implementation once the agent
+reports `READY`.
 
 ## Resume and continuation
 
