@@ -600,9 +600,28 @@ for (const downloaded of [false, true]) test(`real Codex discovers skills and at
     assert.match(context, /If a push fails, report the cause, what remains local, and the last verified remote SHA/);
     assert.match(context, /obtain a conformant plan audit before required pre-PR tests/);
     assert.match(context, /Open the PR after the audit and those tests pass/);
+    assert.match(context, /No person is watching this run/);
+    assert.match(context, /Ask before editing, in one final message/);
+    assert.match(context, /During it, change nothing: no edits, commits, pushes, branches/);
+    assert.match(context, /A message that only says to continue does not end it/);
+    assert.match(context, /REMOTE-DEV-STATUS: READY REMOTE-DEV-STATUS: QUESTIONS REMOTE-DEV-STATUS: COMPLETE REMOTE-DEV-STATUS: BLOCKED/);
   }
   assert.doesNotMatch(captured, /unwanted-host-sentinel|unwanted-host-instructions|host-config-sentinel/);
   for (const [name, value] of Object.entries(f.hostFiles)) assert.equal(await readFile(join(f.host, name), 'utf8'), value);
+});
+test('unattended-run instructions keep their order and share status tokens with the dispatch skill', async t => {
+  const f = await fixture(t), content = 'user-instructions-8654\n';
+  const { hash } = await import('../.build/contracts.js');
+  await installUserInstructions(f.job, { url: 'https://example.invalid/AGENTS.md', sha256: hash(content), content }, f.log);
+  const written = await readFile(join(f.job.runnerHome, 'AGENTS.md'), 'utf8');
+  const positions = ['Assisted-by: remote-agent-dev', '## Unattended run', '## Save progress on the task branch', 'user-instructions-8654']
+    .map(marker => written.indexOf(marker));
+  assert.ok(positions[0] >= 0 && positions.every((at, index) => index === 0 || at > positions[index - 1]), JSON.stringify(positions));
+  const skill = await readFile(join(root, '.agents/skills/remote-dev/SKILL.md'), 'utf8');
+  const tokens = value => [...new Set([...value.matchAll(/REMOTE-DEV-STATUS: ([A-Z]+)/g)].map(match => match[1]))].sort();
+  assert.deepEqual(tokens(written), ['BLOCKED', 'COMPLETE', 'QUESTIONS', 'READY']);
+  assert.deepEqual(tokens(skill), tokens(written));
+  assert.match(skill, /^## Clarify, then implement$/m);
 });
 test('native Codex publishes a milestone that a fresh checkout can restore', async t => {
   const f = await fixture(t), r = await repository(f);

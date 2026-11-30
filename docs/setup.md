@@ -246,6 +246,14 @@ checkpoint details, links to the full `remote-dev-result-*` artifact and executi
 log, and the fields needed to resume when a checkpoint exists. Open the full
 artifact or execution log when the summary marks a truncated or missing reply.
 
+The last line of **Agent’s final reply** is a status line:
+`REMOTE-DEV-STATUS: READY`, `QUESTIONS`, `COMPLETE` or `BLOCKED`. `READY` ends a
+plan review with nothing left to ask, `QUESTIONS` asks for numbered answers on
+resume, `COMPLETE` means the task and its required checks are finished, and
+`BLOCKED` says what is missing. To review a plan, answer its questions and start
+implementation from a local agent, follow "Clarify, then implement" in the
+[dispatch skill](../.agents/skills/remote-dev/SKILL.md).
+
 When the summary includes **How to resume**, answer a clarification or continue
 saved work by opening **Run workflow** with the listed `runner`,
 `resume-run-id`, and `plan` values. For this repository, the equivalent command
@@ -257,15 +265,17 @@ gh workflow run runner-task.yml --repo markhuangai/agent-remote-dev --ref main -
 
 ## Install the remote-dev skill
 
-Use `$remote-dev` in Codex to dispatch, inspect, resume, or cancel remote
-development runs. Run this command from a consumer repository root to install or
-refresh the dispatch skill.
+Use `$remote-dev` in Codex or Claude Code to dispatch, inspect, resume, or cancel
+remote development runs. Run the command for your agent from a consumer
+repository root to install or refresh the dispatch skill.
 
 ```bash
 npx skills add markhuangai/agent-remote-dev --skill remote-dev --agent codex --yes
+npx skills add markhuangai/agent-remote-dev --skill remote-dev --agent claude-code --yes
 ```
 
-The CLI installs the skill under `.agents/skills/remote-dev/`. Codex discovers
+The CLI installs the skill under `.agents/skills/remote-dev/`. The same skill then
+appears in Claude Code for that repository. Codex discovers
 the [checked-in skill](../.agents/skills/remote-dev/SKILL.md) automatically in
 this repository.
 
@@ -382,8 +392,9 @@ GitHub CLI and Python 3.12+ are required on self-hosted Linux x64/arm64 runners.
 Codex runs noninteractively with explicit full-access/YOLO and trusted-hook
 bypasses. Job-owned homes, credentials and configuration preserve host setup;
 YOLO execution requires an appropriate runner and authorized task/skill sources.
-Claude uses the SDK permission bypass and native tool/prompt presets. Each agent receives the refined plan, may follow its selected skills, and can report
-an indispensable clarification as its ordinary response. A successful run means
+Claude uses the SDK permission bypass and native tool/prompt presets. Each agent receives the refined plan, may follow its selected skills, and ends
+its final response with a `REMOTE-DEV-STATUS:` line; `QUESTIONS` marks a
+clarification to answer on resume. A successful run means
 native execution returned normally; inspect the response for task completion.
 
 ## Resume and cancellation

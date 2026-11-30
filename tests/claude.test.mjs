@@ -361,6 +361,11 @@ for (const downloaded of [false, true]) test(`real Claude discovers user/reposit
     assert.match(context, /If a push fails, report the cause, what remains local, and the last verified remote SHA/);
     assert.match(context, /obtain a conformant plan audit before required pre-PR tests/);
     assert.match(context, /Open the PR after the audit and those tests pass/);
+    assert.match(context, /No person is watching this run/);
+    assert.match(context, /Ask before editing, in one final message/);
+    assert.match(context, /During it, change nothing: no edits, commits, pushes, branches/);
+    assert.match(context, /A message that only says to continue does not end it/);
+    assert.match(context, /REMOTE-DEV-STATUS: READY REMOTE-DEV-STATUS: QUESTIONS REMOTE-DEV-STATUS: COMPLETE REMOTE-DEV-STATUS: BLOCKED/);
   }
   assert.doesNotMatch(captured, /unwanted-host|host-config-sentinel/);
   for (const [name, value] of Object.entries(f.hostFiles)) assert.equal(await readFile(join(f.host, name), 'utf8'), value);
